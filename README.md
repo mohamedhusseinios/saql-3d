@@ -1,187 +1,163 @@
-<p align="center">
-  <img src="images/banner.jpg" alt="صقل: متاجر تفاعلية ثلاثية الأبعاد بالكود وحده" width="100%">
-</p>
+<div dir="rtl">
 
-# 🧊 صَقْل: متاجر تفاعلية ثلاثية الأبعاد… بالكود وحده
+# 🧊 صَقْل 3D (`saql-3d`): أي تصميم ثلاثي الأبعاد… بالكود وحده
 
-> **🍴 عن هذا الـ Fork:** هذه نسخة معدّلة من [Pythonation/saql-3d-stores](https://github.com/Pythonation/saql-3d-stores) تعمّم سكيل «صَقْل» ليصبح **`saql-3d-design`**: تصميم أي مجسّم أو مشهد ثلاثي الأبعاد بالكود، وليس المتاجر فقط. يشمل ذلك مجسّمًا مستقلًا، أو منحوتة، أو نموذجًا معماريًا أو داخليًا، أو قطعة ميكانيكية، أو تجميعة متحركة، أو نموذجًا تعليميًا، أو configurator تفاعليًا، أو مشهد 3D لموقع، والمتجر أيضًا إذا طُلب. القاعدة الأساسية لم تتغيّر: **كل صورة وكل مجسّم يخرج من كود C++ وWebGL 2، دون أي مولّد صور**.
->
-> أهم التغييرات:
->
-> - تعليمات `skill/SKILL.md` ونسخ Codex وClaude Code وملفات `AGENTS.md` و`CLAUDE.md` و`GEMINI.md` لم تعد تفترض متجرًا أو سلة أو أسعارًا، وتختار مسار العمل حسب نوع التصميم المطلوب.
-> - ملف المشهد الجديد هو `scene.cpp` ويعرّف `void buildScene(saql::Scene& s)`. ملفات `product.cpp` القديمة التي تعرّف `void product(saql::Scene& s)` ما زالت تعمل، ومنها مثال الأباجورة في [`example/`](example/).
-> - `engine/viewer.js` يضيف `view.attachControls()` للتحكم بالسحب والتكبير ولوحة المفاتيح، و`view.dispose()`.
-> - `verify.py` يفحص صحة WebGL 2 والتحكم والتفاعل على الحاسوب والجوال بدل رحلة الكتالوج والسلة، ويستخدم `data-saql-control` و`data-saql-orbit` أو `journey.json` اختياريًا.
-> - دليل جديد للمحرّك: [`skill/references/engine-guide.md`](skill/references/engine-guide.md).
-> - أُعيد بناء [`SAQL-CPP-ONLY-NO-IMAGEGEN.zip`](SAQL-CPP-ONLY-NO-IMAGEGEN.zip) من مجلد `skill/` المحدّث.
+**صَقْل 3D** سكيل (Skill) لوكلاء البرمجة يبني أي تصميم ثلاثي الأبعاد تفاعلي بالكود فقط: يكتب الوكيل المجسّم بلغة <bdi>C++17</bdi>، ويعرضه المتصفح حيًّا بتقنية <bdi>WebGL 2</bdi>، وتُصيَّر كل الصور الثابتة (PNG) بمصيّر <bdi>C++</bdi> محلي. **لا مولّد صور في أي مرحلة**، ولا صور جاهزة مستوردة.
 
-**📺 الحلقة على يوتيوب: [شاهدها على قناة Python Arabic](https://youtu.be/JKZITJka0wk)**
-
-هل رأيت متجرًا تنفتح فيه القطعة أمامك، تدوّرها بالفأرة، ويتغيّر لونها بضغطة؟ هذه الصفحات لم يُرسم فيها شيء بمولّد صور أو فيديو. كل مجسّم فيها مكتوب بلغة <bdi>C++</bdi>، ثم يعرضه المتصفح حيًّا بتقنية WebGL 2.
-
-هذا المستودع هو ما وعدناكم به في الحلقة:
-
-- حزمة السكيل «صَقْل» كما أرفقناها لـ Codex في الحلقة: [`SAQL-CPP-ONLY-NO-IMAGEGEN.zip`](SAQL-CPP-ONLY-NO-IMAGEGEN.zip).
-- الملفات نفسها مفتوحة في المجلد [`skill/`](skill/) لتقرأها قبل أن تستخدمها.
-- مثال صغير جاهز للتجربة على جهازك: أباجورة من ثلاثة أسطح في المجلد [`example/`](example/).
-- روابط المتاجر الخمسة من الحلقة لتجرّبها بنفسك.
+> **🍴 عن هذا المستودع:** هذا Fork من [Pythonation/saql-3d-stores](https://github.com/Pythonation/saql-3d-stores) (من Python Arabic)، وقد عُمِّمت فيه سكيل «صَقْل» من بناء المتاجر ثلاثية الأبعاد فقط إلى **بناء أي تصميم 3D**. القاعدة الأساسية لم تتغيّر: كل مجسّم وكل صورة يخرجان من الكود.
 
 ## 📑 المحتويات
 
-1. [جرّب المتاجر بنفسك](#stores)
-2. [ما هي «صَقْل»؟](#what)
-3. [ابدأ في Codex كما في الحلقة](#codex)
-4. [انشر متجرك على Hostinger عبر Hostinger Connector](#hostinger)
-5. [نفس السكيل مع وكيل مجاني: OpenCode](#opencode)
-6. [جرّب المثال الصغير على جهازك](#example)
-7. [قبل أن تبدأ](#notes)
-8. [محتوى المستودع](#files)
-9. [الحقوق](#rights)
-10. [ادعم المحتوى](#support)
+1. [ماذا يمكنك أن تبني؟](#build)
+2. [كيف تعمل؟](#how)
+3. [البدء مع وكيل برمجة](#agents)
+4. [تجربة المثال الصغير محليًا](#example)
+5. [المتطلبات](#requirements)
+6. [محتوى المستودع](#files)
+7. [ملاحظات](#notes)
+8. [المصدر والترخيص](#license)
 
-<a name="stores"></a>
-## 🛍️ 1. جرّب المتاجر بنفسك
+<a name="build"></a>
+## 🎨 ماذا يمكنك أن تبني؟
 
-<p align="center"><img src="images/stores.jpg" alt="المتاجر الخمسة" width="100%"></p>
+السكيل لا تفترض نوعًا معيّنًا من المشاريع، بل تكيّف المشهد والواجهة حسب الطلب:
 
-| المتجر | ماذا تجرّب فيه؟ | الرابط |
-| --- | --- | --- |
-| لُقيمة | تنفتح الحلوى وتتمدّد الحشوة، تدوّرها بالسحب وتبدّل النكهات | [3d.pythonation.com/luqayma](https://3d.pythonation.com/luqayma/) |
-| وَثْب | تفكّك الحذاء إلى أجزائه، وتخصّص فردة واحدة دون الأخرى | [3d.pythonation.com/wathb](https://3d.pythonation.com/wathb/) |
-| صدى | تبدّل ألوان السماعة وتلاحظ الانعكاسات والظلال | [3d.pythonation.com/sada](https://3d.pythonation.com/sada/) |
-| موج ون | تجربة صوتية مولّدة بالكود: شغّل العزل وأطفئه | [3d.pythonation.com/mawj-one](https://3d.pythonation.com/mawj-one/) |
-| رَجّة | تختار النكهة، ترجّ القارورة فتختلط الطبقتان، ثم تنقر فتفترقان | [3d.pythonation.com/rajja](https://3d.pythonation.com/rajja/) |
+- **مجسّمات ومنحوتات مستقلة:** قطعة فنية أو مجسّم للعرض يمكن تدويره وتكبيره.
+- **نماذج معمارية وتصميم داخلي:** مبانٍ وغرف ومساحات يمكن استكشافها من زوايا مختلفة.
+- **قطع ميكانيكية وصناعية:** أجزاء وتجميعات يمكن تفكيكها أو إظهار آلية عملها.
+- **تجميعات متحركة أو مفصلية:** أجزاء تتحرك أو تدور أو تنفتح حول محاور محددة.
+- **Configurators تفاعلية:** تبديل الألوان والخامات والخيارات مع تحديث المشهد والصور معًا.
+- **نماذج تعليمية ونماذج بيانات:** شرح مفهوم أو بنية بشكل ثلاثي الأبعاد تفاعلي.
+- **مشاهد 3D للمواقع:** عنصر Hero أو مشهد مضمّن (embed) داخل صفحة ويب.
+- **متاجر:** فقط إذا طلبت متجرًا صراحةً، وعندها تُضاف ميزات التجارة مثل الكتالوج والسلة.
 
-كل المتاجر في صفحة واحدة: [3d.pythonation.com](https://3d.pythonation.com)
+<a name="how"></a>
+## ⚙️ كيف تعمل؟
 
-والمتجر الذي بناه Codex أمامكم في الحلقة ثم نشره عبر Hostinger: [abajoura.pythonation.com](https://abajoura.pythonation.com)
+<p align="center"><img src="images/example_lamp.jpg" alt="مثال الأباجورة: مشهد حي بـ WebGL 2 وصورة مصيّرة بـ C++" width="100%"></p>
 
-> هذه متاجر تجريبية: الأسعار والسلة للعرض فقط، ولا يوجد دفع حقيقي. وصوت «موج ون» محاكاة، وليس اختبارًا حقيقيًّا لعزل السماعة.
+1. **وصف المشهد في <bdi>C++17</bdi>:** يكتب الوكيل الملف `scene.cpp` ويعرّف فيه `void buildScene(saql::Scene& s)`، ويبني كل سطح بدالة `s.patch(...)` التي تحدد الشكل والخامة واللون ومحور الحركة. ملفات `product.cpp` القديمة التي تعرّف `void product(saql::Scene& s)` ما زالت تعمل كما هي، ومنها مثال الأباجورة في [`example/`](example/).
+2. **تحديد اللقطات:** الملف `views.json` يحدد الصور الثابتة المطلوبة (المقاس، وزاوية الكاميرا، والمسافة، وألوان الأجزاء).
+3. **البناء والتصيير:** الأمر `python3 build.py` يترجم الكود ويشغّله ويتحقق من الشبكة (mesh)، ثم يكتب `generated/scene.js` و`generated/build.json`، ويصيّر صور PNG بمصيّر <bdi>C++</bdi> في `engine/render.cpp`.
+4. **العرض الحي:** الملف `engine/viewer.js` يعرض المجسّم نفسه في المتصفح بـ WebGL 2، ويوفّر `view.attachControls()` للتحكم بالسحب والتكبير ولوحة المفاتيح. وإذا لم يدعم المتصفح WebGL 2 تظهر صورة مصيّرة من المشهد نفسه.
+5. **التحقق:** `audit.py` يتأكد أن كل صورة في المشروع خرجت من البناء، و`verify.py` يفتح الصفحة بعرضي الحاسوب والجوال ويفحص عمل WebGL 2 والتحكم والتفاعل.
 
-<a name="what"></a>
-## 🧠 2. ما هي «صَقْل»؟
+مثال مبسّط لملف `scene.cpp`:
 
-السكيل ملف تعليمات ومحرّك صغير يقرؤه وكيل البرمجة (Codex أو Claude Code أو OpenCode) قبل أن يبدأ. قاعدتها الأولى بسيطة: **لا مولّد صور في أي مرحلة**. كل صورة وكل مجسّم في الصفحة يخرج من كود <bdi>C++</bdi>.
+```cpp
+#include "saql.hpp"
+using saql::V;
 
-<p align="center"><img src="images/how_it_works.jpg" alt="كيف تبنى الصفحة" width="100%"></p>
-
-1. يكتب الوكيل الملف `product.cpp`، ويصف فيه المنتج بأسطح رياضية: شكل كل جزء وخامته ولونه، والمحور الذي يتحرك حوله.
-2. يشغّل الأمر `python build.py`، فيترجم الكود ويشغّله ويتحقق من الشبكة، ثم يصيّر الصور الثابتة بمصيّر <bdi>C++</bdi> في `engine/render.cpp`.
-3. الناتج ملف المجسّمات `generated/scene.js` وصور PNG للواجهة والخيارات.
-4. يعرض الملف `engine/viewer.js` المجسّم نفسه حيًّا في المتصفح بـ WebGL 2: تدوير، فتح، وتبديل ألوان.
-5. يتحقق `audit.py` أن كل صورة في الموقع خرجت من البناء، ويفتح `verify.py` الصفحة بعرضي الحاسوب والجوال ويجرّب الرحلة حتى السلة.
-
-<a name="codex"></a>
-## 🚀 3. ابدأ في Codex كما في الحلقة
-
-<p align="center"><img src="images/codex.jpg" alt="نرفق السكيل في Codex ونكتب متجر أباجورة" width="70%"></p>
-
-1. حمّل الملف [`SAQL-CPP-ONLY-NO-IMAGEGEN.zip`](SAQL-CPP-ONLY-NO-IMAGEGEN.zip) من هذا المستودع.
-2. افتح مشروعًا جديدًا فارغًا في [Codex](https://openai.com/codex/).
-3. أرفق الملف واكتب طلبك، ولو كان كلمتين فقط: «متجر أباجورة».
-4. انتظر حتى ينتهي البناء، ثم افتح المعاينة المحلية وجرّب المتجر.
-
-وهناك طريقة ثانية: انسخ محتوى المجلد [`skill/`](skill/) إلى جذر مشروعك. ستجد فيه `AGENTS.md` لـ Codex و`CLAUDE.md` لـ Claude Code و`GEMINI.md`، وكلها تشير إلى `SKILL.md`. وفيه أيضًا نسخة جاهزة من السكيل في `.agents/skills/saql` و`.claude/skills/saql`.
-
-**ما تحتاجه على جهازك:** Python 3 ومترجم <bdi>C++17</bdi> مثل g++ أو clang++ أو MSVC. لتحديد مسار المترجم استخدم المتغير `CXX`. لا مكتبات خارجية ولا تحميلات. الفحص الآلي في `verify.py` وحده يحتاج Playwright.
-
-**الوقت:** في الحلقة عمل Codex قرابة نصف ساعة حتى خرجت أول نسخة كاملة، فلا تستعجل.
-
-<a name="hostinger"></a>
-## 🔌 4. انشر متجرك على Hostinger عبر Hostinger Connector
-
-**🎁 حملة العام الجديد من Hostinger: [hostg.xyz/SHKXT](https://www.hostg.xyz/SHKXT)، واستخدم الكود `PYTHONARABIC10` لخصم إضافي.**
-
-<p align="center"><img src="images/connector.jpg" alt="أمر الربط من لوحة Hostinger" width="100%"></p>
-
-1. من لوحة hPanel افتح **Dev tools** ثم **API**، ثم **Connect your tools**.
-2. اختر وكيلك (في الحلقة اخترنا Codex)، ثم **Manual setup**، وانسخ أمر الربط. هذا الأمر الذي ظهر لنا:
-
-```bash
-codex mcp add hostinger -- npx -y @hostinger/mcp
+void buildScene(saql::Scene& s) {
+  // عمود أسطواني: المعرّف، دقة الشبكة، اللون، الخشونة، اللمعان المعدني، ...
+  s.patch("column", 48, 8, 0xB8B0A2, .65, 0,
+          V{0,0,0}, V{0,0,0}, V{0,1,0}, 0,
+          [](double u, double v) {
+            double a = u * saql::tau, r = .4;
+            return V{r * cos(a), .5 - v, -r * sin(a)};
+          });
+}
 ```
 
-3. شغّل الأمر (في الحلقة لصقناه في محادثة Codex نفسها)، ثم وافق على تسجيل الدخول من صفحة Hostinger في المتصفح. لا تحتاج إلى نسخ أي مفتاح API.
-4. تأكّد أن الربط يعمل: اطلب من Codex «اعرض النطاقات في حسابي».
-5. اطلب النشر: «انشر متجر أباجورة على نطاق فرعي من نطاقي».
-6. للتعديل لاحقًا: اطلب التغيير من Codex وراجعه، ثم قل له «قم بدفع التحديث للموقع».
+وللتفاصيل الكاملة راجع دليل المحرّك [`skill/references/engine-guide.md`](skill/references/engine-guide.md)، ولتحسين الشكل البصري راجع [`skill/references/studio-polish.md`](skill/references/studio-polish.md).
 
-<p align="center"><img src="images/before_after.jpg" alt="قبل وبعد التحديث" width="100%"></p>
+<a name="agents"></a>
+## 🚀 البدء مع وكيل برمجة
 
-<a name="opencode"></a>
-## 🆓 5. نفس السكيل مع وكيل مجاني: OpenCode
+تعمل السكيل مع وكلاء البرمجة مثل **Cursor** و**Codex** و**Claude Code** و**OpenCode** و**Gemini**، بإحدى طريقتين:
 
-<p align="center"><img src="images/opencode.jpg" alt="دار البريوات من OpenCode" width="100%"></p>
+**الطريقة الأولى: إرفاق الحزمة**
 
-في نهاية الحلقة أعطينا الحزمة نفسها لـ [OpenCode](https://opencode.ai) مع نموذج مجاني (DeepSeek V4.1 Flash من قائمة OpenCode Free)، فبنى متجرًا جديدًا بالكامل: «دار البريوات». الطريقة نفسها: أرفق الملف واكتب طلبك.
+1. حمّل الملف [`SAQL-CPP-ONLY-NO-IMAGEGEN.zip`](SAQL-CPP-ONLY-NO-IMAGEGEN.zip) من هذا المستودع.
+2. افتح مشروعًا جديدًا في وكيلك، وأرفق الحزمة.
+3. اكتب التصميم الذي تريده، مثل: «ابنِ نموذجًا ثلاثي الأبعاد تفاعليًا لنظام شمسي يمكن تدويره وتكبيره».
 
-> ⚠️ **تنبيه:** قد تستهلك هذه المهارة عددًا كبيرًا من التوكنز، وقد تستنفد الحصة المجانية اليومية.
+**الطريقة الثانية: نسخ مجلد السكيل**
 
-<a name="example"></a>
-## 🧪 6. جرّب المثال الصغير على جهازك
-
-<p align="center"><img src="images/example_lamp.jpg" alt="مثال الأباجورة" width="100%"></p>
-
-في المجلد [`example/`](example/) أباجورة من ثلاثة أسطح (غطاء وعمود وقاعدة)، وصفحة فيها عارض حيّ: اسحب للتدوير، واختر لون الغطاء، ثم افتحها. اجمع ملفات السكيل والمثال في مجلد واحد، ثم ابنِ وشغّل:
+انسخ محتوى المجلد [`skill/`](skill/) إلى جذر مشروعك:
 
 ```bash
+git clone https://github.com/mohamedhusseinios/saql-3d.git
+cp -r saql-3d/skill/. my-3d-project/
+```
+
+ستجد في المجلد `AGENTS.md` (لـ Codex وOpenCode) و`CLAUDE.md` (لـ Claude Code) و`GEMINI.md`، وكلها تشير إلى `SKILL.md`. وفيه أيضًا نسخة جاهزة من السكيل في `.agents/skills/saql` و`.claude/skills/saql`.
+
+<a name="example"></a>
+## 🧪 تجربة المثال الصغير محليًا
+
+في المجلد [`example/`](example/) أباجورة من ثلاثة أسطح (غطاء وعمود وقاعدة) مكتوبة بالصيغة القديمة `product.cpp`، وصفحة فيها عارض حيّ: اسحب للتدوير، واختر لون الغطاء، ثم افتحها. اجمع ملفات السكيل والمثال في مجلد واحد، ثم ابنِ وشغّل:
+
+```bash
+git clone https://github.com/mohamedhusseinios/saql-3d.git
+cd saql-3d
 mkdir lamp
 cp -r skill/. lamp/
 cp example/* lamp/
 cd lamp
-python build.py
-python -m http.server 8000
+python3 build.py
+python3 audit.py
+python3 -m http.server 8000
 ```
 
-ثم افتح `http://localhost:8000` في المتصفح. على ويندوز انسخ محتوى `skill` ثم ملفات `example` إلى مجلد جديد بالطريقة التي تفضّلها، وشغّل آخر أمرين.
+ثم افتح `http://localhost:8000` في المتصفح. على ويندوز انسخ محتوى `skill` ثم ملفات `example` إلى مجلد جديد بالطريقة التي تفضّلها، وشغّل أوامر البناء والخادم.
 
-جرّبنا هذا المثال على Linux مع g++ وPython 3: البناء ينتج `generated/hero.png` وصورتين للونين، والصفحة تعمل بـ WebGL 2.
+<a name="requirements"></a>
+## 🧰 المتطلبات
 
-<a name="notes"></a>
-## ⚠️ 7. قبل أن تبدأ
+- **Python 3**.
+- **مترجم <bdi>C++17</bdi>** مثل g++ أو clang++ أو MSVC، على جهاز little-endian. لتحديد مسار المترجم استخدم المتغير `CXX`.
+- **متصفح يدعم WebGL 2** للعرض الحي. إن لم يتوفر، تبقى الصورة المصيّرة مكانه.
+- **Playwright** مطلوب فقط للفحص الآلي في `verify.py`.
 
-- استهلاك التوكنز كبير، خصوصًا مع النماذج المجانية.
-- البناء قد يطول، وراجع ما يكتبه الوكيل قبل تشغيله على جهازك.
-- المتاجر هنا تجريبية: الأسعار والسلة للعرض فقط، ولا يوجد دفع حقيقي.
-- العرض الحي يحتاج متصفحًا يدعم WebGL 2. إن لم يتوفر، تبقى الصورة المصيّرة مكانه.
+لا يحتاج المحرّك إلى مكتبات خارجية أخرى.
 
 <a name="files"></a>
-## 📁 8. محتوى المستودع
+## 📁 محتوى المستودع
 
-```
-saql-3d-stores/
-├── SAQL-CPP-ONLY-NO-IMAGEGEN.zip   الحزمة كما أرفقناها في الحلقة
-├── skill/                          الحزمة نفسها مفتوحة للقراءة
+```text
+saql-3d/
+├── README.md
+├── LICENSE
+├── SAQL-CPP-ONLY-NO-IMAGEGEN.zip   حزمة السكيل (مطابقة لمحتوى skill/)
+├── skill/                          السكيل مفتوحة للقراءة
 │   ├── SKILL.md                    تعليمات السكيل
-│   ├── README.md                   دليل المحرّك والتحقق
-│   ├── AGENTS.md · CLAUDE.md · GEMINI.md
-│   ├── build.py · native.py        البناء والتصيير
-│   ├── audit.py · verify.py        فحص الأصول والصفحة
-│   ├── engine/                     saql.hpp · render.cpp · viewer.js
-│   ├── references/studio-polish.md · engine-guide.md
+│   ├── README.md                   دليل ربط التصميم بالمحرّك والفحوصات
+│   ├── AGENTS.md                   تعليمات Codex وOpenCode
+│   ├── CLAUDE.md                   تعليمات Claude Code
+│   ├── GEMINI.md                   تعليمات Gemini
+│   ├── build.py                    البناء وتصيير الصور
+│   ├── native.py                   تغليف ناتج المصيّر كصور PNG
+│   ├── audit.py                    فحص الأصول ومطابقتها للبناء
+│   ├── verify.py                   فحص الصفحة والتفاعل على الحاسوب والجوال
+│   ├── engine/
+│   │   ├── saql.hpp                واجهة بناء المشهد
+│   │   ├── render.cpp              مصيّر C++ للصور الثابتة
+│   │   └── viewer.js               العارض الحي بـ WebGL 2
+│   ├── references/
+│   │   ├── engine-guide.md         دليل المحرّك الكامل
+│   │   └── studio-polish.md        إرشادات تحسين الشكل البصري
 │   ├── agents/openai.yaml
-│   ├── .agents/skills/saql/        نسخة لـ Codex
-│   └── .claude/skills/saql/        نسخة لـ Claude Code
-├── example/                        مثال الأباجورة
+│   ├── .agents/skills/saql/        نسخة السكيل لـ Codex
+│   └── .claude/skills/saql/        نسخة السكيل لـ Claude Code
+├── example/                        مثال الأباجورة (بالصيغة القديمة product.cpp)
 │   ├── product.cpp
 │   ├── views.json
 │   └── index.html
-├── images/
-└── LICENSE
+└── images/                         صور توضيحية
 ```
 
-<a name="rights"></a>
-## 🙏 9. الحقوق
+<a name="notes"></a>
+## ⚠️ ملاحظات
 
-- الحلقة برعاية Hostinger (شراكة مدفوعة).
-- الأداة Codex من OpenAI، وOpenCode مشروع مفتوح المصدر، ولكل منهما شروطه.
-- ملفات هذا المستودع بترخيص MIT (انظر [`LICENSE`](LICENSE)).
+- راجع الكود الذي يكتبه الوكيل قبل تشغيله على جهازك، لأن `build.py` يترجم ملف المشهد ويشغّله.
+- قد يستهلك بناء تصميم كامل عددًا كبيرًا من التوكنز لدى وكيل البرمجة.
+- الفحوصات الآلية تتأكد من سلامة البناء ومصادر الصور وعمل التفاعل، لكنها لا تثبت جودة التصميم.
 
-<a name="support"></a>
-## 🤝 10. ادعم المحتوى
+<a name="license"></a>
+## 📄 المصدر والترخيص
 
-- ضع ⭐ للمستودع إذا أفادك، وافتح Issue إذا وجدت خطأً أو عندك تحسين.
-- ادعم القناة على [Patreon](https://www.patreon.com/pythonation) أو [PayPal](https://www.paypal.me/pythonation).
-- تابعنا: [YouTube](https://www.youtube.com/@PythonArab) · [X](https://x.com/python_ar) · [Instagram](https://www.instagram.com/python.ar/) · [TikTok](https://www.tiktok.com/@pythonation) · [LinkedIn](https://www.linkedin.com/company/pythonation/) · [Facebook](https://facebook.com/pythonation)
+- هذا المستودع مبني على المشروع الأصلي [Pythonation/saql-3d-stores](https://github.com/Pythonation/saql-3d-stores) من **Python Arabic**، مع الشكر لمؤلفيه.
+- الملفات بترخيص **MIT** (انظر [`LICENSE`](LICENSE)). حقوق النشر الأصلية: Copyright (c) 2026 Pythonation (Python Arabic Community).
 
-ما المتجر الذي ستبنيه أولًا؟ اكتب لنا في تعليقات الحلقة.
+</div>
