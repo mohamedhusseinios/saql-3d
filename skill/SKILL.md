@@ -1,93 +1,99 @@
 ---
-name: saql
+name: saql-3d-design
 description: >-
-  صمّم واجهة تفاعلية دون استخدام أدوات توليد الصور في أي مرحلة. All product and scene imagery must come from native C++ rendering. No image generation tools, including for hero, catalog, thumbnails, backgrounds or delegated work. Use WebGL 2 for live interaction.
+  Use when the user wants to create, modify, or render any code-driven 3D design—such as a standalone object, sculpture, architectural or interior model, mechanical part, animated assembly, educational model, interactive configurator, or web 3D scene—with C++17, WebGL 2, and native C++ PNG rendering.
 ---
 
-# صَقْل | تصيير C++ حصراً لكل مشاهد المشروع
+# Saql 3D Design
 
-**قبل اختيار الأدوات، اعتمد التصيير البرمجي لكل المشاهد. لا تستخدم أي أداة أو خدمة أو نموذج لتوليد الصور أو تعديلها، حتى للتجريب أو التخطيط.**
+Create any 3D design entirely through code. Build geometry and materials procedurally in C++17, display the same mesh interactively with WebGL 2, and render every still image with the native C++ renderer.
 
-Use C++ for every rendered asset, from the first screen to the last. Do not call or delegate to image generators. This applies to every page, including previews and temporary assets.
+## Core rendering rule
 
-- **النطاق** يشمل الواجهة الرئيسية والخلفيات والبنرات والفئات والكتالوج والتفاصيل والخامات والنسخ اللونية والمصغّرات والسلة والهدايا وحالات التحميل والفشل. وجود مجسّم في صفحة منفصلة لا يحقق المطلوب.
-- **المصدر** ابنِ الهندسة والخامات إجرائياً في C++، وصيّر بها كل الصور الثابتة. استخدم الشبكة نفسها في WebGL 2 للتفاعل الحي. صمّم النصوص والتوزيع والتدرجات والظلال وأيقونات الواجهة البسيطة بالكود. لا تستورد صوراً جاهزة ولا تُخفِها داخل خامة أو SVG أو بيانات مضمّنة.
-- **عند نقص الأصول** ابدأ بنموذج أصلي واحد مصقول. اشتق منه نسخاً حقيقية بالهندسة والخامات والكاميرا والتكوين. إذا اختلف المنتج، ابنِ هندسته. لا تجعل غياب الصور أو كثرة العناصر أو ضيق الوقت سبباً لتغيير أداة التصيير.
-- **عند تقسيم العمل** أدرج شرط «تصيير C++ حصراً لكل مشهد، ممنوع توليد الصور أو استيرادها» في كل مهمة بصرية، واطلب المصدر وإعدادات المشهد من منفّذها. افحص ما تستلمه قبل دمجه.
-- **عند التعذّر** أصلح مسار البناء أو سلّم المصدر وما أمكن اختباره واذكر العائق. لا تنتقل لمولّد صور كحل بديل.
+Use C++ for every rendered asset, from the first screen to the last. Do not call or delegate to AI image generators or AI image-editing tools, including for experiments, planning, previews, or temporary assets.
 
-## ترتيب التنفيذ
+- This covers the live scene, backgrounds, hero sections, alternate views, material and color variants, thumbnails, annotations that depict the scene, and loading or fallback states. A 3D model on a separate page does not satisfy the requirement for the rest of the project.
+- Use the same C++ geometry for live WebGL 2 interaction and still renders. Create text, layout, gradients, shadows, and simple interface icons in code. Do not import ready-made images or hide them in textures, SVG, or embedded data.
+- Start with one polished model and derive variants by changing geometry, materials, camera, or composition. Build distinct geometry for distinct subjects. Missing assets, a large scene, or limited time are not reasons to change the rendering method.
+- When delegating visual work, include this requirement in every task: all scenes must be rendered exclusively by C++, with no generated or imported images. Request the source and scene settings, and inspect the result before integrating it.
+- If the build fails, fix the pipeline or deliver the source and whatever was tested, explaining the blocker. Do not fall back to an image generator.
 
-1. حدّد ما يريده المستخدم. عند طلب تحليل فقط التزم به. عند التنفيذ احصر كل موضع يحتاج مادة بصرية وحدّد لكل موضع مصدره البرمجي قبل البدء. لا تفترض أن «متجر» يعني جلسة تصوير أو شراء صور.
-2. ابنِ أول منتج في `product.cpp`، وعرّف زواياه ونسخه في `views.json`. شغّل `python build.py` وأثبت أن صورة الواجهة ومعاينة أول خيار تخرجان من المصيّر قبل التوسّع. الاسم والسعر والنصوص جزء من بيانات الواجهة.
-3. اجعل المشهد الحي مرئياً عند فتح الصفحة مباشرة. استخدم الصور المصيّرة للمعاينات والبدائل والسلة. عند تغيير الخيار حدّث كل المواضع من سجل واحد. لا تستبدل الفحص على الصفحة الرئيسية برابط عميق أو لقطة لصفحة أخرى.
-4. اختبر من البداية حتى النتيجة. في المتجر راجع الكتالوج والتفاصيل والسلة، وتتبّع كل ملف بصري إلى مدخلاته. لا تعتبر نجاح تجميع C++ أو ظهور لوحة WebGL واحدة دليلاً كافياً. سلّم المصدر وأمر البناء وسجل الأصول ونتيجة الفحص الفعلية، واذكر أي استثناء صراحة.
+## 1. Understand the requested design
 
-اقرأ [دليل المحرّك والتحقّق](README.md) عند التنفيذ.
+Determine the subject, purpose, audience, and deliverable. If the user only asks for analysis, stop at analysis. For an existing project, preserve its identity, behavior, and parts the user likes unless they ask to change them.
 
-## حدّد ما يستحق الكشف
+Adapt the interface to the requested experience. Do not assume a store, catalog, product listing, prices, cart, or checkout. Add commerce features only when the user explicitly requests them.
 
-- راجع خصائص المنتج وهويته وخياراته ونطاق العمل. عند تعديل متجر قائم احتفظ بالصفحات والأسعار والسلة وسلوكها والأجزاء التي أحبّها المستخدم. إذا طلب تغيير المنتج وحده، عدّل ما يتبعه من خامات وصور ونصوص وبيانات فقط.
-- أكمل «يظهر ___ كاملاً، ثم يجرّب الزائر ___، فيرى ___، فيستطيع أن يقرّر ___». اختر تفصيلاً واحداً يغيّر القرار. قد يكشفه فتح أو تغيّر زاوية أو مقارنة أو أثر يتركه الاستخدام. لا تخترع آلية أو ميزة، وبيّن حدود المحاكاة.
-- في المتجر الكبير خصّص المشهد للمنتج المختار وأبقِ البحث والتصفية سريعين. إذا كان المطلوب تصوّراً فقط فالتزم به.
+List every place that needs a visual asset and decide how the scene will produce it. Define what the viewer should understand or do: inspect a form, explore a space, compare configurations, follow a mechanism, or learn a concept. Choose interactions that reveal something meaningful, and label approximations or simulated behavior when relevant.
 
-## ابنِ التكوين البصري
+## 2. Set up the working project
 
-- للمشروع الجديد قارن تخطيطين بلا ألوان. اختر ما يوضّح الشكل والحركة والخطوة التالية على الهاتف وسطح المكتب. إذا أمكن تبديل الشعار والمنتج مع مشروع سابق دون أن يتأثر التصميم، راجع التكوين وطريقة التفاعل.
-- استمدّ التكوين من هيئة العنصر وطريقة استخدامه. قد يمتدّ عنوان خلف جسم نحيل، أو تتجمّع الأدوات قرب موضع العمل، أو تُترك مساحة واسعة لتفكّك الأجزاء. اختر موضع التنقّل حسب ما يحتاج الزائر إلى تبديله. حافظ على سهولة العثور على الصفحات والسلة وعدّادها.
-- اضبط تسلسل القراءة بحجم العنوان ووزنه والفراغ حوله. للعربية استخدم `lang="ar"` و`dir="rtl"` وخطاً واضحاً، وافحص توازن الأسطر والأرقام. على الهاتف أعد ترتيب المشهد وأدواته حول مدى الإبهام مع إبقاء السعر والفعل الأساسي قريبين.
-- سمِّ المنتج والخيار المحدّد، واكتب وصفاً حسياً قصيراً مع تفاصيل قابلة للتوسعة. دع اللون يربط الواجهة بالخيار مع علامة تحديد واضحة وتباين مقروء. اترك فراغاً لمسار الحركة واحذف الزينة التي تنافسها.
-- اربط كل خيار بسجل واحد لهويته وصوره وخاماته وألوان الواجهة وسعره وتوافره وتفاصيله. بدّلها معاً دون قفزة في التخطيط، وتجاهل نتائج التحميل القديمة. عند التخصيص الجزئي ثبّت بقية الأجزاء لتسهيل المقارنة.
+Read [the engine guide](references/engine-guide.md). Copy the scripts and engine from this skill's directory into a clean working project. Replace `SKILL_DIR` with the actual skill directory:
 
-## صمّم حركة يمكن التحكّم بها
+```sh
+mkdir -p my-3d-project
+cd my-3d-project
+cp "$SKILL_DIR"/*.py .
+cp -R "$SKILL_DIR"/engine ./engine
+```
 
-ابدأ بالمنتج كاملاً، ثم اكشف ميزته تلقائياً أو بفعل الزائر. هذا مثال لظهور وانفتاح خلال ٢٫٨ ثانية. اضبط الإيقاع حسب الوزن والغرض.
+If this skill is installed with the scripts under `scripts/` and the engine under `assets/engine/`, copy from those folders instead. The engine may instead be copied to `./assets/engine/`, and the scripts may remain in the project's `./scripts/` folder. The build supports either layout. Do not edit or build inside the installed skill directory. When updating an existing project, avoid overwriting its customized engine without reviewing the differences.
 
-| التقدّم | ما يراه الزائر |
-| --- | --- |
-| ٠–٣٢٪ | يدخل المنتج ويتباطأ لحظة تكفي لتمييز شكله. |
-| ٣٢–٧٠٪ | تتحرك الأجزاء من مواضعها حول محاورها وتتجه الميزة نحو الكاميرا. |
-| ٤٥–٩٠٪ | تتبع التفاصيل الثانوية بتأخير قصير يناسب الخامة والجاذبية. |
-| ٩٠–١٠٠٪ | يستقر المنتج ويبقى التفصيل الأهم قابلاً للفحص. |
+## 3. Build the first scene
 
-- للكشف المحدّد المسار افصل الدخول عن الفتح. حرّك الفتح من `0` إلى `1` واعكسه بالنقر من موضعه الحالي حتى يعود المنتج كاملاً دون أن يختفي. عند تبديل الخيار أعد فقط ما يوضّح الفرق، واحفظ زاوية المقارنة حيث تفيد.
-- للتفاعل الحر اربط الاستجابة باتجاه الإيماءة وسرعتها والزمن المنقضي. دع الأثر يتابع حركته بعد الإفلات ويهدأ وفق مادته. وفّر استعادة واضحة للحالة الأولى. إن كان الفعل لا ينعكس واقعياً فاعرض إعادة تجربة.
-- حافظ على اتصال الأجزاء المرنة وحدود المفاصل وسلامة السطح من الجانب والخلف. في المقارنة غيّر عاملاً واحداً وثبّت المرجع. شغّل الصوت بفعل صريح من الزائر.
+1. Create `scene.cpp` with `#include "saql.hpp"` and `void buildScene(saql::Scene& s)`. Legacy `product.cpp` files defining `void product(saql::Scene& s)` still work.
+2. Construct the subject from parametric patches using `s.patch(...)`. Use consistent units, axes, and pivots. Y is up, and the camera looks toward the origin.
+3. Create `views.json` with a primary `hero` view and any additional angles, cutaways, motion states, or variants needed. A single view is sufficient for a static design.
+4. Run `python3 build.py`. Open the generated PNG and confirm that the form is correct before adding detail.
 
-## هندسة المشهد
+Keep names, descriptions, measurements, and other labels as interface data, separate from the rendered geometry.
 
-وحّد المقاييس والمحاور ونقاط الارتكاز. اختبر اتجاه السطوح والحواف والمنظور عند الدوران. احسب الحجب الثابت مسبقاً حين يفيد، واترك العلاقات المتغيّرة للإضاءة الحية. نفّذ نسخة واحدة من المصدر إلى الشاشة قبل تعميمها.
+## 4. Create the requested deliverable
 
-## نفّذ التفاعل
+Choose the workflow that matches the request:
 
-- اجعل حركة المؤشر تميل المنتج برفق وتغيّر اللمعة، مع اختلاف بسيط في حركة العناصر حسب عمقها. عند المغادرة أعد الإمالة المؤقتة تدريجياً مع الحفاظ على الزاوية التي اختارها الزائر بالسحب.
-- ميّز النقر عن السحب بعتبة حركة صغيرة. أعطِ السحب بالماوس أو الإصبع أولوية على الدوران التلقائي. أتح التكبير والدوران وإعادة المشهد عندما تفيد الفحص. غيّر التعليمة بحسب الحالة ولا تحبس تمرير الهاتف.
-- أتح التحكم بلوحة المفاتيح عندما يكون العارض في بؤرة التركيز. استخدم الأسهم للدوران والمسافة للتبديل ومفتاحاً لاستعادة الوضع الأصلي. امنع تعارض أسهم العارض مع تبديل الخيارات. سمِّ الأزرار لقارئ الشاشة وأظهر التركيز.
-- اعرض نسخة خفيفة مصيّرة في C++ للوضع المكشوف عند التحميل أو تعذّر العرض. حمّل تفاصيل الخيار النشط أولاً، وأوقف الرسم عند السكون أو خروج المشهد من الشاشة. عند تفعيل `prefers-reduced-motion` ابدأ بلقطة مستقرة وأتح تبديل الأوضاع دون حركة تلقائية.
+- **Standalone 3D object, sculpture, or still renders:** Focus on silhouette, proportions, and materials. Provide a full-page interactive viewer with orbit, zoom, and reset, or deliver only the C++ PNG renders if the user wants still images.
+- **Interactive configurator:** Store each option in one record containing its identity, geometry visibility, colors, materials, rendered images, and description. Update the live scene, labels, and previews together from that record. Change one factor at a time when comparing, preserve the camera angle, and ignore stale asynchronous updates.
+- **Animated or articulated model:** Define separate parts with pivots at actual joints. Use `travel` and `angle` for translation and rotation, and control each part with `progress` or `parts`. Add play/pause, a timeline or slider, and reset as appropriate. Show the complete subject first, then reveal its mechanism.
+- **Architectural, interior, or industrial scene:** Establish a consistent scale and organize the model into floors, rooms, assemblies, or layers. Add camera presets, cutaways, exploded views, or layer toggles using `omit`. Leave enough space around the model for separated parts.
+- **Educational or data model:** Map the underlying information to geometry consistently. Add accessible labels, legends, and step-by-step controls, and explain any changes in scale or abstraction.
+- **Landing-page hero or web embed:** Fit the scene into the existing page and preserve its surrounding content. Give the canvas explicit dimensions, use a C++-rendered fallback, and avoid trapping page scrolling. Use `wheel: "modifier"` or disable wheel zoom in embeds. Initialize lazily when the scene is below the fold, pause when off screen, and call `dispose()` when removing the component.
+- **Store, only if requested:** Use the same scene for product details, variants, catalog images, and cart thumbnails. Keep item data as the single source for selections, quantities, and totals. Preserve existing purchasing behavior, make simulated checkout clear, and never perform a real payment or submission without explicit authorization.
 
-## نفّذ جولة صقل بصري قبل التسليم
+## 5. Compose and implement the interface
 
-في المشروع القائم احفظ لقطة مرجعية وثبّت الهوية والسلوك والأسعار ما لم يُطلب تغييرها. راجع [دليل الإضاءة والخامات](references/studio-polish.md) عند ضبط المشهد أو تشخيص عيب.
+- Derive the layout from the subject's shape and use. For a new interface, compare two simple layouts and choose the one that best shows the form, motion, and controls on desktop and mobile.
+- Make the live scene visible when the page opens, unless it is an embed intentionally placed further down the page. Use C++ renders for thumbnails and fallbacks.
+- Establish a clear reading hierarchy. For Arabic, use `lang="ar"`, `dir="rtl"`, and a readable font. On mobile, place controls within easy reach without covering the subject.
+- Name the subject and the selected option. Mark selected controls clearly and maintain readable contrast. Remove decoration that competes with the scene.
+- Use the optional `view.attachControls()` helper or implement equivalent controls. Support mouse, touch, and keyboard. Distinguish clicks from drags, and give manual interaction priority over automatic rotation.
+- Label controls for screen readers and show keyboard focus. Keep viewer keyboard shortcuts scoped to the focused canvas.
+- If motion is used, make it controllable and reversible. Keep connected parts attached throughout movement and check surfaces from the side and back. With `prefers-reduced-motion`, start from a stable state and allow changes without automatic animation. Play sound only after an explicit user action.
+- Redraw on changes and resize. Stop rendering when idle or off screen. If WebGL 2 fails, display a C++ render of the same scene.
 
-1. **ثبّت زوايا المقارنة.** التقط البداية ومنتصف الحركة والنتيجة بنفس الكاميرا والخيار والحجم والتوقيت قبل الصقل وبعده. اختبر زاوية جانبية أيضاً.
-2. **ابدأ بالشكل.** افحص حدود المنتج بمادة محايدة قبل تلوينه. دوّر الحواف بقدر يناسب مقاسها. أصلح تداخل القطع والفجوات عند الالتقاء، وثبّت الزخارف على السطح. تأكّد أن الآلية تتصل بقاعدة المنتج خلال الحركة.
-3. **أضئ الحجم.** ابدأ بمصدر رئيسي عريض من أعلى الجانب، ثم أضف ضوء تعبئة أضعف يكشف الجانب المظلم وضوءاً خلفياً يفصل الحواف عن الخلفية. استعر مسحة خفيفة من لون المحيط للضوء المرتد. تحرّك مع المؤشر بمدى محدود، واحمِ التفاصيل من البياض المحروق والسواد الذي يخفي الشكل.
-4. **ميّز المواد.** حدّد لكل خامة لونها وخشونتها وشكل اللمعة ومقياس التفاصيل وطريقة استجابتها للحركة. ليكن انعكاس المصدر ممتداً على الزجاج، عريضاً خافتاً على القماش، ومتصلاً بانحناء السائل. اربط تفاصيل السطح بإحداثيات المجسّم كي لا تنزلق عند دورانه. حافظ على لون المنتج عند تبديل الخلفيات.
-5. **ثبّت الوزن.** أظهر ظلال التلامس تحت الإضافات وعند المفاصل وداخل العلبة. افصل التظليل الدقيق الثابت عن الظل المتغيّر عندما يتباعد جزءان. اجعل ظل الأرض أنعم وأخف مع ارتفاع المنتج، وتجنّب هالة داكنة حول كل حافة.
-6. **وحّد الصور.** استخرج صور الحالات والمصغّرات والبدائل من المشهد المصقول نفسه. راجع الحواف والشفافية بعد الضغط، وطابق العرض والسلة والمراجعة.
-7. **حافظ على السلاسة.** قِس زمن الإطار أثناء التفاعل. خفّض الكلفة الأكبر عند الحاجة واستعد الدقة عند السكون دون قفزة في الحجم أو اهتزاز في اللمعة.
+## 6. Polish the visuals
 
-## اجعل السلة امتداداً للمنتج
+Read [the studio polish guide](references/studio-polish.md) when refining the scene or diagnosing a visual problem.
 
-- أعطِ الصفحات الرئيسية عناوين قابلة للمشاركة تدعم الرجوع والتقدّم. اعرض التفاصيل القصيرة داخل الصفحة. تجنّب تحويل التنقّل والسلة والمراجعة إلى سلسلة نوافذ منبثقة.
-- عند الإضافة حدّث العدد فوراً وأعلن النتيجة بنص قصير ورابط للسلة. إن نقلت مصغّراً نحو رمزها، طابقه مع الاختيار وأزله عند اكتمال الحركة أو مقاطعتها. حافظ على الاختيار عند العودة.
-- اجعل للسلة وظيفة تخصّ المنتج مثل ترتيب علبة، أو مراجعة نقش، أو تجربة الإعدادات المحفوظة. أظهر النسخة المختارة والكميات والتكلفة بوضوح. وفّر تعديلاً وحذفاً وبدائل للسحب ومراجعة قبل التأكيد.
-- اجعل بيانات البنود مصدراً واحداً للمعاينة والعدّاد والإجمالي. ميّز كل تركيبة خيارات بمعرّف مستقل. احفظ الحالة عبر التنقّل والتحديث وفق آلية المشروع. احترم مسار الدفع القائم، ووضّح المحاكاة عند بناء نموذج تجريبي.
+1. Compare the same camera, variant, size, and animation time before and after changes, including a side view.
+2. Check the silhouette with a neutral material. Fix intersections, gaps, floating details, and unsuitable edge bevels.
+3. Use a broad key light, softer fill, and a restrained rim light. Preserve detail in highlights and shadows.
+4. Give each material a distinct color, roughness, highlight, and detail scale.
+5. Add contact shadows and keep objects visually grounded.
+6. Regenerate all still images from the final scene and check performance during interaction.
 
-## تحقّق قبل التسليم
+## 7. Verify and deliver
 
-اختبر الهاتف وسطح المكتب ولوحة المفاتيح وتقليل الحركة وتعطّل WebGL. بدّل الخيارات أثناء التحميل واقطع الحركة ثم استأنفها. غيّر عنصراً واحداً في السلة، ثم احذف وارجع وأعد التحميل. طابق المعاينات والمجموع وثبات بقية الاختيارات.
+```sh
+python3 build.py
+python3 audit.py
+python3 verify.py
+```
 
-## عند طلب فيديو
+Mark interactive controls with `data-saql-control`, and mark a canvas that supports orbit and keyboard rotation with `data-saql-orbit`, or describe custom interactions in an optional `journey.json`. For still-image-only deliverables, run the build and audit and inspect the PNGs.
 
-سجّل التفاعل الحقيقي في سياقه مع وقت للقراءة، وافحص الصورة والتوقيت والصوت. احفظ لقطات الفحص خارج أصول الواجهة. توقّف قبل أي دفع أو إرسال حقيقي دون إذن صريح.
+Check desktop and mobile layouts, keyboard access, reduced motion, and the WebGL fallback. Exercise every relevant view, variant, and motion state, including rapid changes and interruptions. Start from the normal entry page. Save test screenshots outside the project.
+
+If a video is requested, record the actual interaction with enough time to read the interface, and check image, timing, and sound.
+
+Deliver the source, build command, generated assets, and actual verification results. A successful C++ build or a single visible canvas is not enough to prove the whole experience works. State any limitations or checks that could not be run.

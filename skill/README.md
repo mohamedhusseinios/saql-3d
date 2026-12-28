@@ -1,61 +1,71 @@
-# صَقْل | تصيير C++ حصراً لكل مشاهد المشروع
+# Saql 3D Design | C++ rendering only, for any 3D design
 
-**قبل اختيار الأدوات، اعتمد التصيير البرمجي لكل المشاهد. لا تستخدم أي أداة أو خدمة أو نموذج لتوليد الصور أو تعديلها، حتى للتجريب أو التخطيط.**
+**Before choosing tools, commit to code-driven rendering for every scene. Do not use any tool, service, or model that generates or edits images, even for experiments or planning.**
 
 Use C++ for every rendered asset, from the first screen to the last. Do not call or delegate to image generators. This applies to every page, including previews and temporary assets.
 
-اقرأ [SKILL.md](SKILL.md) قبل اختيار أي أداة.
+This package builds any code-driven 3D design: a standalone object, sculpture, architectural or interior model, mechanical part, animated assembly, educational model, interactive configurator, web 3D scene, or a store only when one is requested.
 
-## ربط المنتج بالمحرّك
+Read [SKILL.md](SKILL.md) before choosing any tool. The full engine reference is [references/engine-guide.md](references/engine-guide.md), and visual refinement is covered in [references/studio-polish.md](references/studio-polish.md).
 
-1. أنشئ `product.cpp` بجوار `build.py`. ضمّن `#include "engine/saql.hpp"` واكتب `void product(saql::Scene& s)` فقط. نقطة الدخول في الترويسة. استخدم `s.patch(id,nu,nv,rgb,rough,metal,pivot,travel,axis,angle,P)` لكل سطح. تعيد `P(u,v)` متّجهاً من نوع `saql::V` على مجال [0,1]². المحور Y للأعلى، والكاميرا في اتجاه +Z تنظر للأصل، والزاوية بالراديان. عرّف كل سطح باسم فريد بحروف لاتينية أو أرقام أو شرطة أو شرطة سفلية. أضف الخامات والمفاصل والظلال المناسبة للمنتج.
-2. أنشئ `views.json` كما في المثال أدناه، ثم شغّل `python build.py` أو `python3 build.py`. يمكن تحديد مسار المترجم عبر `CXX`. يقرأ البرنامج المصدر ويجمعه ويشغّله ويتحقق من الشبكة ثم يُنتج `generated/scene.js` و`generated/build.json` وملفات PNG من مصيّر C++. افحص أي مصدر غير موثوق قبل تشغيله.
-3. اربط المشهد بالواجهة. يجب أن تكون للوحة أبعاد CSS واضحة. هذا أصغر ربط ممكن.
+## Connect the design to the engine
+
+1. Copy the scripts (`build.py`, `native.py`, `audit.py`, `verify.py`) and the `engine/` folder into a clean working project.
+2. Create `scene.cpp` next to `build.py`. Include `"saql.hpp"` (or `"engine/saql.hpp"`) and write `void buildScene(saql::Scene& s)`. The entry point is in the header. Legacy sources named `product.cpp` that define `void product(saql::Scene& s)`, such as the lamp example, still build unchanged. Use `s.patch(id,nu,nv,rgb,rough,metal,pivot,travel,axis,angle,P)` for each surface. `P(u,v)` returns a `saql::V` over [0,1]². Y is up, the camera looks toward the origin from +Z, and angles are in radians. Give each surface a unique ID of letters, digits, hyphens, or underscores.
+3. Create `views.json` as in the example below, then run `python3 build.py` (or `python build.py`). Set `CXX` to choose a compiler. The script compiles and runs the source, validates the mesh, and writes `generated/scene.js`, `generated/build.json`, and PNG files from the C++ renderer. Inspect untrusted source before running it.
+4. Connect the scene to the page. The canvas needs explicit CSS dimensions. This is the smallest possible setup:
 
 ```html
-<canvas id="product" style="width:100%;height:60vh"></canvas>
+<canvas id="scene" aria-label="Interactive 3D scene" data-saql-orbit style="width:100%;height:60vh"></canvas>
+<img id="fallback" src="generated/hero.png" alt="Rendered 3D scene" hidden>
 <script src="generated/scene.js"></script>
 <script src="engine/viewer.js"></script>
 <script>
-const view = saql(document.querySelector('#product'));
-view.draw({yaw:0, pitch:0, distance:4, progress:0});
+const canvas = document.querySelector('#scene');
+try {
+  const view = saql(canvas);
+  view.attachControls({yaw:0.16, pitch:0, distance:4.2});
+} catch (error) {
+  canvas.hidden = true;
+  document.querySelector('#fallback').hidden = false;
+}
 </script>
 ```
 
-استدعِ `draw` عند الحركة وتغيّر القياس. مرّر `parts` لتقدم كل جزء و`colors` لألوانه بصيغة 0xRRGGBB حسب المعرّف. أتِح التحكّم باللمس والفأرة ولوحة المفاتيح. عند تعذّر WebGL 2 أبقِ المهمة الأساسية متاحة وأظهر بديلاً من المشهد نفسه. العارض بداية قابلة للتوسيع بخامات معتمة وإضاءة استوديو تقريبية. أضف مؤثرات مثل الانكسار والظلال المتبادلة وحركة السوائل بحسب المشروع.
+`view.attachControls()` adds pointer, pinch, wheel, and keyboard controls. Pages may implement their own controls instead; call `view.draw({yaw, pitch, distance, progress, parts, colors, omit})` whenever the scene or canvas size changes. Pass `parts` for per-part progress and `colors` as 0xRRGGBB values keyed by part ID. If WebGL 2 is unavailable, show a C++ render of the same scene and keep the essential information accessible.
 
-## قائمة الأصول والفحص
+## Views and assets
 
-أسماء العروض التالية أمثلة لشرح الصيغة فقط. استبدلها بخيارات المشروع. يطابق مفتاح اللون معرّف الجزء في المصدر. يمكن إضافة عدّة منتجات عبر مجموعات هندسية مستقلة وإخفاء غير النشط عبر `omit`. يقبل العارض الحي إعدادات الألوان والحركة، وأدرج الأجزاء المرئية الموافقة عند تعدد المجسّمات.
+The view names below only illustrate the format. Replace them with the views the design needs. Color keys match part IDs in the source. Several subjects can share a scene as separate groups of geometry, with inactive ones hidden through `omit`.
 
 `views.json`
 
 ```json
 {
   "hero": {"size":[1024,1024],"distance":4.2,"yaw":0.16},
-  "option-a": {"size":[540,540],"distance":4.5},
-  "option-b": {"size":[540,540],"distance":4.5,"colors":{"body":"#216353"}}
+  "side": {"size":[768,768],"distance":4.5,"yaw":1.57},
+  "variant-b": {"size":[540,540],"distance":4.5,"colors":{"body":"#216353"}}
 }
 ```
 
-يحسب `engine/render.cpp` الإسقاط والحجب والإضاءة والظلال وتنعيم الحواف واللون والشفافية لكل بكسل. يتولى `native.py` تعبئة الناتج في PNG دون رسمه. استخدم البنية المرفقة بدايةً وعدّل المُصيّر للخامات المتخصصة. اجعل الصورة البديلة `generated/hero.png`، واربط كل نسخة بمسارها، مثل `<img data-saql-view="option-a" src="generated/option-a.png" alt="...">`.
+`engine/render.cpp` computes projection, visibility, lighting, shadows, antialiasing, color, and alpha for every pixel. `native.py` only packages the result as PNG. Use the included engine as a starting point and extend the renderers for specialized materials. Use `generated/hero.png` as the fallback image, and link each rendered view by its path, for example `<img data-saql-view="side" src="generated/side.png" alt="...">`.
 
-### اختبار المتجر المحلي
+## Local checks
 
-اعمل في مجلد مشروع نظيف. افحصه بالأوامر التالية من جذر المشروع. احفظ لقطات الفحص خارج المجلد. لا حاجة لتثبيت المهارة. يلزم Python 3 ومترجم C++17 على جهاز little-endian. الفحص البصري الآلي يحتاج Playwright ومتصفحاً مناسباً.
+Work in a clean project folder and run these commands from the project root. Save inspection screenshots outside the folder. The skill does not need to be installed. You need Python 3 and a C++17 compiler on a little-endian machine. Automated browser checks need Playwright and a suitable browser.
 
-- `python build.py` يعيد بناء المنتج ويصيّر الصور محلياً. ينتج `generated/build.json` مع بصمات الملفات وإعدادات البناء.
-- `python audit.py` يتحقق من البصمات ويفحص ملفات الموقع بحثاً عن صور خارج السجل. استخدم SVG مضمّناً لأيقونات مسارات بسيطة فقط.
-- `python verify.py` يبدأ من `index.html` دون رابط عميق، ويفحص ظهور المجسّم في أول شاشة بعرضي 1440 و390، ثم ينفذ إجراءات `journey.json` المحلية. لا تُدرِج إجراء تأكيد أو إرسال أو دفع. يمكن تحديد قناة المتصفح عبر `SAQL_BROWSER`. اختبر مسار الشراء حتى السلة فقط.
+- `python3 build.py` rebuilds the scene and renders the still images locally. It writes `generated/build.json` with file hashes and build settings.
+- `python3 audit.py` checks the hashes and scans the project for images outside the build record. Use inline SVG only for simple path-based interface icons. A deliverable of still images only does not need an HTML page.
+- `python3 verify.py` starts from `index.html` without a deep link and checks the 3D canvas at widths of 1440 and 390. It then exercises controls marked with `data-saql-control`, orbit on a canvas marked `data-saql-orbit`, or the steps in an optional `journey.json`. Set the browser channel with `SAQL_BROWSER`. Never include a real payment, submission, or destructive confirmation in a test journey.
 
-`journey.json` يصف عناصر الواجهة الفعلية. المثال التالي يحتاج تغيير المحددات والأسماء لتناسب المشروع.
+`journey.json` describes the actual interface. Change the selectors and names to fit the project. Any stage names are allowed.
 
 ```json
 [
-  {"stage":"catalog","click":"#catalog","items":["option-a","option-b"]},
-  {"stage":"detail","click":"#option-a","items":["option-a"]},
-  {"stage":"cart","click":"#add","items":["option-a"]}
+  {"stage":"side view","click":"#side","changes":true},
+  {"stage":"variant","select":{"selector":"#variant","value":"b"},"changes":true},
+  {"stage":"preview","items":["side"]}
 ]
 ```
 
-احذف click إذا كانت العناصر ظاهرة. أضف خطوات للوصول إلى السلة عند الحاجة. لمشروع غير تجاري استخدم فحص الأصول وكيّف اختبار الرحلة مع غايته. إن لم تتوفر أدوات الفحص الآلي، وثّق التحقق اليدوي وحدوده. لا تغير نقطة بدء الفحص لتفادي عطل الصفحة الأولى. لا يراقب هذا الفحص استدعاءات الأدوات الخارجية، ولا يثبت جودة التصميم.
+Omit `click` when the elements are already visible. If automated checks are unavailable, document the manual checks and their limits. Do not change the verification entry page to avoid a failure on the first screen. These checks do not monitor external tool calls and do not prove design quality.

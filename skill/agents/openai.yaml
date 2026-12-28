@@ -1,4 +1,4 @@
 interface:
-  display_name: "صَقْل · C++ فقط"
-  short_description: "واجهات تفاعلية بتصيير C++ حصراً لكل المشاهد والصور"
-  default_prompt: "استخدم $saql لبناء الواجهة بتصيير C++ حصراً، دون استخدام مولدات الصور في أي مرحلة. اختبر الصفحة الرئيسية وكل مصادر الصور والتفاعل."
+  display_name: "Saql 3D Design · C++ only"
+  short_description: "Any 3D design rendered exclusively with C++ and WebGL 2"
+  default_prompt: "Use $saql to build the requested 3D design with C++ rendering only, without image generators at any stage. Test the main page, every image source, and the interactions."

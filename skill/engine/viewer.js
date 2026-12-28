@@ -57,7 +57,10 @@ window.saql = function(canvas, scene=window.SAQL_SCENE) {
     return {p,vao,vb,ib};
   });
   let draws=0;
-  function draw({yaw=0,pitch=0,distance=4,progress=0,parts={},colors={}}={}){
+  let last={};
+  function draw(options={}){
+    const {yaw=0,pitch=0,distance=4,progress=0,parts={},colors={},omit=[]}=options;
+    last={...options};
     const dpr=Math.min(2,window.devicePixelRatio||1);
     const w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -65,11 +68,14 @@ window.saql = function(canvas, scene=window.SAQL_SCENE) {
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(u.aspect,w/h);gl.uniform1f(u.distanceZ,distance);
     gl.uniform1f(u.yaw,yaw);gl.uniform1f(u.pitch,pitch);
+    const hidden=new Set(omit);
     for(const {p,vao} of meshes){
+      if(hidden.has(p.id))continue;
       gl.bindVertexArray(vao);
       for(const k of ["axis","pivot","travel"]) gl.uniform3fv(u[k],p[k]);
       for(const k of ["angle","rough","metal"]) gl.uniform1f(u[k],p[k]);
-      const c=colors[p.id]??p.color;
+      const selected=colors[p.id]??p.color;
+      const c=typeof selected==="string"?parseInt(selected.replace(/^#/,""),16):selected;
       gl.uniform3f(u.base,((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255);
       gl.uniform1f(u.t,parts[p.id]??progress);
       gl.drawElements(gl.TRIANGLES,p.indices.length,gl.UNSIGNED_INT,0);
@@ -77,9 +83,88 @@ window.saql = function(canvas, scene=window.SAQL_SCENE) {
     if(!draws && gl.getError()!==gl.NO_ERROR)throw Error("SAQL draw failed");
     canvas.dataset.saqlBuild=scene.build; canvas.dataset.saqlFrames=String(++draws);
   }
+  // Optional camera controls. Existing pages can keep their own event handlers.
+  let detach=null;
+  function attachControls(options={}){
+    if(detach)detach();
+    const minDistance=options.minDistance??1.5,maxDistance=options.maxDistance??30;
+    const initial={yaw:options.yaw??last.yaw??0,pitch:options.pitch??last.pitch??0,distance:options.distance??last.distance??4};
+    const camera={...initial};
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    const pointers=new Map();
+    const old={tabindex:canvas.getAttribute("tabindex"),touch:canvas.style.touchAction};
+    if(!canvas.hasAttribute("tabindex"))canvas.setAttribute("tabindex","0");
+    canvas.style.touchAction="none";
+    let pinch=0;
+    function render(){
+      camera.pitch=clamp(camera.pitch,-1.5,1.5);
+      camera.distance=clamp(camera.distance,minDistance,maxDistance);
+      draw({...last,...camera});
+      if(options.onChange)options.onChange({...camera});
+    }
+    function set(values={}){
+      for(const k of ["yaw","pitch","distance"])if(typeof values[k]==="number"&&Number.isFinite(values[k]))camera[k]=values[k];
+      render();
+    }
+    function reset(){set(initial);}
+    const separation=()=>{const a=[...pointers.values()];return a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0;};
+    const handlers={
+      pointerdown(e){
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        canvas.setPointerCapture(e.pointerId);pinch=separation();
+      },
+      pointermove(e){
+        const prev=pointers.get(e.pointerId);if(!prev)return;
+        const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===1){camera.yaw+=dx*.008;camera.pitch+=dy*.008;render();}
+        else if(pointers.size===2){
+          const now=separation();
+          if(pinch>0&&now>0){camera.distance*=pinch/now;render();}
+          pinch=now;
+        }
+      },
+      pointerup(e){pointers.delete(e.pointerId);pinch=separation();},
+      pointercancel(e){pointers.delete(e.pointerId);pinch=separation();},
+      lostpointercapture(e){pointers.delete(e.pointerId);pinch=separation();},
+      wheel(e){
+        // Embedded pages can require Ctrl/Cmd so normal scrolling still works.
+        if(options.wheel===false||(options.wheel==="modifier"&&!e.ctrlKey&&!e.metaKey))return;
+        e.preventDefault();camera.distance*=Math.exp(e.deltaY*.001);render();
+      },
+      keydown(e){
+        if(e.target!==canvas)return;
+        switch(e.key){
+          case "ArrowLeft":camera.yaw-=.15;break;
+          case "ArrowRight":camera.yaw+=.15;break;
+          case "ArrowUp":camera.pitch-=.15;break;
+          case "ArrowDown":camera.pitch+=.15;break;
+          case "+":case "=":camera.distance*=.9;break;
+          case "-":case "_":camera.distance*=1.1;break;
+          case "Home":case "0":Object.assign(camera,initial);break;
+          default:return;
+        }
+        e.preventDefault();render();
+      }
+    };
+    for(const [name,fn] of Object.entries(handlers))canvas.addEventListener(name,fn,{passive:name!=="wheel"&&name!=="keydown"});
+    const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>draw({...last,...camera})):null;
+    if(observer)observer.observe(canvas);
+    detach=()=>{
+      for(const [name,fn] of Object.entries(handlers))canvas.removeEventListener(name,fn);
+      if(observer)observer.disconnect();
+      pointers.clear();
+      if(old.tabindex===null)canvas.removeAttribute("tabindex");else canvas.setAttribute("tabindex",old.tabindex);
+      canvas.style.touchAction=old.touch;
+      detach=null;
+    };
+    render();
+    return {set,reset,get:()=>({...camera}),detach:()=>{if(detach)detach();}};
+  }
   function dispose(){
+    if(detach)detach();
     for(const m of meshes){gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);gl.deleteVertexArray(m.vao);}
     gl.deleteProgram(program);
   }
-  return {draw,dispose};
+  return {draw,dispose,attachControls};
 };

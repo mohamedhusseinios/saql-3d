@@ -1,29 +1,44 @@
-"""Build a product from C++17. No downloads, external libraries or installation."""
+"""Build a 3D scene from C++17. No downloads, external libraries or installation."""
 import hashlib, json, math, os, pathlib, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
-root=Path(__file__).resolve().parent
-from native import render,digest
+sys.dont_write_bytecode=True
+from native import render,digest,project_root,scene_source,find_engine,relative
+root=project_root(__file__)
 if sys.byteorder!='little': raise SystemExit('Little-endian build machine required')
 if sys.argv[1:]: raise SystemExit('Usage: python build.py')
-source=root/'product.cpp'
+source=scene_source(root)
+engine=find_engine(root)
 out=root/'generated'
 out.mkdir(exist_ok=True)
+previous={}
+if (out/'build.json').is_file():
+    try: previous=json.loads((out/'build.json').read_text('utf8')).get('assets',{})
+    except (ValueError,AttributeError): previous={}
 for old in ['build.json','browser.json','PASS.json']:
     (out/old).unlink(missing_ok=True)
-if not source.exists(): raise SystemExit('Create product.cpp for the requested object first. Read SKILL.md.')
 cxx=os.getenv('CXX') or next((shutil.which(k) for k in ['c++','g++','clang++','cl','zig'] if shutil.which(k)),None)
 if not cxx: raise SystemExit('C++17 compiler unavailable. Set CXX to the executable path. No build claimed.')
-def compile_cpp(source,d):
+# Support both the generic entry point and the original product() entry point.
+text=source.read_text('utf8')
+text=re.sub(r'/\*.*?\*/|//[^\n]*','',text,flags=re.S)
+generic=bool(re.search(r'\bvoid\s+buildScene\s*\(',text))
+legacy=bool(re.search(r'\bvoid\s+product\s*\(',text))
+if generic and legacy: raise SystemExit('Define only one entry point: buildScene(saql::Scene&) or legacy product(saql::Scene&).')
+
+includes=list(dict.fromkeys([root,engine,engine.parent]))
+def compile_cpp(source,d,entry=False):
     exe=Path(d)/(source.stem+('.exe' if os.name=='nt' else ''))
     compiler=Path(cxx).stem.lower()
     if compiler=='cl':
-        args=['/nologo','/std:c++17','/EHsc','/I'+str(root),str(source),'/Fe:'+str(exe)]
+        args=['/nologo','/std:c++17','/EHsc',*['/I'+str(p) for p in includes],str(source),'/Fe:'+str(exe)]
+        if entry and generic: args.insert(0,'/DSAQL_GENERIC_ENTRY')
     else:
-        args=(['c++'] if compiler=='zig' else [])+['-std=c++17','-O2','-I',str(root),str(source),'-o',str(exe)]
+        args=(['c++'] if compiler=='zig' else [])+['-std=c++17','-O2',*[arg for p in includes for arg in ('-I',str(p))],str(source),'-o',str(exe)]
+        if entry and generic: args.insert(0,'-DSAQL_GENERIC_ENTRY')
     subprocess.run([cxx,*args],cwd=d,check=True)
     return exe
 with tempfile.TemporaryDirectory(dir=root) as d:
-    exe=compile_cpp(source,d)
+    exe=compile_cpp(source,d,entry=True)
     data=json.loads(subprocess.check_output([str(exe)],cwd=d))
 def require(value,msg):
     if not value: raise SystemExit(msg)
@@ -44,10 +59,24 @@ require(ids and triangles,'Empty mesh')
 def encode(x): return json.dumps(x,allow_nan=False,separators=(',',':'))
 data['build']=hashlib.sha256(encode(data).encode()).hexdigest()[:16]
 with tempfile.TemporaryDirectory(dir=root) as d:
-    assets=render(root,compile_cpp(root/'engine/render.cpp',d),data,out)
+    assets=render(root,compile_cpp(engine/'render.cpp',d),data,out)
+# Remove only previously generated renders for views that no longer exist.
+for name,info in previous.items():
+    if name in assets or not re.fullmatch(r'[A-Za-z0-9_-]+\.png',name): continue
+    old=out/name
+    if old.is_file() and not old.is_symlink() and digest(old.read_bytes())==info.get('sha256'):
+        old.unlink()
 (out/'scene.js').write_text('window.SAQL_SCENE='+encode(data)+';\n',encoding='utf8')
 report=dict(input=source.name,compiler=Path(cxx).name,build=data['build'],parts=sorted(ids),vertices=vertices,triangles=triangles)
 report['assets']=assets
-report['sources']={k:digest((root/k).read_bytes()) for k in ['product.cpp','views.json','engine/saql.hpp','engine/render.cpp','engine/viewer.js','native.py','build.py','generated/scene.js']}
+scripts=Path(__file__).resolve().parent
+tracked=[source,root/'views.json',engine/'saql.hpp',engine/'render.cpp',engine/'viewer.js',scripts/'native.py',scripts/'build.py',out/'scene.js']
+report['engine']=relative(root,engine)
+report['sources']={}
+for p in tracked:
+    try: key=relative(root,p)
+    except ValueError:
+        raise SystemExit('Copy the Saql scripts into the working project before building: '+str(p))
+    report['sources'][key]=digest(p.read_bytes())
 (out/'build.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(encode(report))

@@ -4,6 +4,17 @@
 
 # 🧊 صَقْل: متاجر تفاعلية ثلاثية الأبعاد… بالكود وحده
 
+> **🍴 عن هذا الـ Fork:** هذه نسخة معدّلة من [Pythonation/saql-3d-stores](https://github.com/Pythonation/saql-3d-stores) تعمّم سكيل «صَقْل» ليصبح **`saql-3d-design`**: تصميم أي مجسّم أو مشهد ثلاثي الأبعاد بالكود، وليس المتاجر فقط. يشمل ذلك مجسّمًا مستقلًا، أو منحوتة، أو نموذجًا معماريًا أو داخليًا، أو قطعة ميكانيكية، أو تجميعة متحركة، أو نموذجًا تعليميًا، أو configurator تفاعليًا، أو مشهد 3D لموقع، والمتجر أيضًا إذا طُلب. القاعدة الأساسية لم تتغيّر: **كل صورة وكل مجسّم يخرج من كود C++ وWebGL 2، دون أي مولّد صور**.
+>
+> أهم التغييرات:
+>
+> - تعليمات `skill/SKILL.md` ونسخ Codex وClaude Code وملفات `AGENTS.md` و`CLAUDE.md` و`GEMINI.md` لم تعد تفترض متجرًا أو سلة أو أسعارًا، وتختار مسار العمل حسب نوع التصميم المطلوب.
+> - ملف المشهد الجديد هو `scene.cpp` ويعرّف `void buildScene(saql::Scene& s)`. ملفات `product.cpp` القديمة التي تعرّف `void product(saql::Scene& s)` ما زالت تعمل، ومنها مثال الأباجورة في [`example/`](example/).
+> - `engine/viewer.js` يضيف `view.attachControls()` للتحكم بالسحب والتكبير ولوحة المفاتيح، و`view.dispose()`.
+> - `verify.py` يفحص صحة WebGL 2 والتحكم والتفاعل على الحاسوب والجوال بدل رحلة الكتالوج والسلة، ويستخدم `data-saql-control` و`data-saql-orbit` أو `journey.json` اختياريًا.
+> - دليل جديد للمحرّك: [`skill/references/engine-guide.md`](skill/references/engine-guide.md).
+> - أُعيد بناء [`SAQL-CPP-ONLY-NO-IMAGEGEN.zip`](SAQL-CPP-ONLY-NO-IMAGEGEN.zip) من مجلد `skill/` المحدّث.
+
 **📺 الحلقة على يوتيوب: [شاهدها على قناة Python Arabic](https://youtu.be/JKZITJka0wk)**
 
 هل رأيت متجرًا تنفتح فيه القطعة أمامك، تدوّرها بالفأرة، ويتغيّر لونها بضغطة؟ هذه الصفحات لم يُرسم فيها شيء بمولّد صور أو فيديو. كل مجسّم فيها مكتوب بلغة <bdi>C++</bdi>، ثم يعرضه المتصفح حيًّا بتقنية WebGL 2.
@@ -147,7 +158,7 @@ saql-3d-stores/
 │   ├── build.py · native.py        البناء والتصيير
 │   ├── audit.py · verify.py        فحص الأصول والصفحة
 │   ├── engine/                     saql.hpp · render.cpp · viewer.js
-│   ├── references/studio-polish.md
+│   ├── references/studio-polish.md · engine-guide.md
 │   ├── agents/openai.yaml
 │   ├── .agents/skills/saql/        نسخة لـ Codex
 │   └── .claude/skills/saql/        نسخة لـ Claude Code

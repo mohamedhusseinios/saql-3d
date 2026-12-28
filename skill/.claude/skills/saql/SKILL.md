@@ -1,26 +1,21 @@
 ---
-name: saql
+name: saql-3d-design
 description: >-
-  صمّم واجهة تفاعلية دون استخدام أدوات توليد الصور في أي مرحلة. All product and scene imagery must come from native C++ rendering. No image generation tools, including for hero, catalog, thumbnails, backgrounds or delegated work. Use WebGL 2 for live interaction.
+  Use when the user wants to create, modify, or render any code-driven 3D design—such as a standalone object, sculpture, architectural or interior model, mechanical part, animated assembly, educational model, interactive configurator, or web 3D scene—with C++17, WebGL 2, and native C++ PNG rendering.
 ---
 
-# صَقْل | تصيير C++ حصراً لكل مشاهد المشروع
+# Saql 3D Design
 
-**قبل اختيار الأدوات، اعتمد التصيير البرمجي لكل المشاهد. لا تستخدم أي أداة أو خدمة أو نموذج لتوليد الصور أو تعديلها، حتى للتجريب أو التخطيط.**
+Create any 3D design entirely through code: a standalone object, sculpture, architectural or interior model, mechanical part, animated assembly, educational model, interactive configurator, web 3D scene, or a store only when one is requested. Do not assume commerce features such as catalogs, prices, carts, or checkout.
 
-Use C++ for every rendered asset, from the first screen to the last. Do not call or delegate to image generators. This applies to every page, including previews and temporary assets.
+**Core rule:** use C++ for every rendered asset, from the first screen to the last. Do not call or delegate to AI image generators or AI image-editing tools, including for experiments, planning, previews, or temporary assets. Build geometry and materials procedurally in C++17, use the same mesh in WebGL 2 for live interaction, and render every still image with the native C++ renderer. Do not import ready-made images or hide them in textures, SVG, or embedded data.
 
-- **النطاق** يشمل الواجهة الرئيسية والخلفيات والبنرات والفئات والكتالوج والتفاصيل والخامات والنسخ اللونية والمصغّرات والسلة والهدايا وحالات التحميل والفشل. وجود مجسّم في صفحة منفصلة لا يحقق المطلوب.
-- **المصدر** ابنِ الهندسة والخامات إجرائياً في C++، وصيّر بها كل الصور الثابتة. استخدم الشبكة نفسها في WebGL 2 للتفاعل الحي. صمّم النصوص والتوزيع والتدرجات والظلال وأيقونات الواجهة البسيطة بالكود. لا تستورد صوراً جاهزة ولا تُخفِها داخل خامة أو SVG أو بيانات مضمّنة.
-- **عند نقص الأصول** ابدأ بنموذج أصلي واحد مصقول. اشتق منه نسخاً حقيقية بالهندسة والخامات والكاميرا والتكوين. إذا اختلف المنتج، ابنِ هندسته. لا تجعل غياب الصور أو كثرة العناصر أو ضيق الوقت سبباً لتغيير أداة التصيير.
-- **عند تقسيم العمل** أدرج شرط «تصيير C++ حصراً لكل مشهد، ممنوع توليد الصور أو استيرادها» في كل مهمة بصرية، واطلب المصدر وإعدادات المشهد من منفّذها. افحص ما تستلمه قبل دمجه.
-- **عند التعذّر** أصلح مسار البناء أو سلّم المصدر وما أمكن اختباره واذكر العائق. لا تنتقل لمولّد صور كحل بديل.
+## Workflow
 
-## ترتيب التنفيذ
+1. Understand the requested design: subject, purpose, audience, and deliverable. If the user only asks for analysis, stop at analysis. List every place that needs a visual asset and decide how the scene will produce it.
+2. Copy the skill's scripts (`*.py`) and `engine/` into a clean working project. See [the engine guide](../../../references/engine-guide.md).
+3. Create `scene.cpp` with `#include "saql.hpp"` and `void buildScene(saql::Scene& s)`. Legacy `product.cpp` files defining `void product(saql::Scene& s)` still work. Define views in `views.json`, run `python3 build.py`, and inspect the generated PNG before adding detail.
+4. Build the deliverable that matches the request, compose the interface around the subject, and polish lighting, materials, and contact shadows.
+5. Verify with `python3 build.py`, `python3 audit.py`, and `python3 verify.py`. Check desktop and mobile layouts, keyboard access, reduced motion, and the WebGL fallback. Deliver the source, build command, generated assets, and actual verification results.
 
-1. حدّد ما يريده المستخدم. عند طلب تحليل فقط التزم به. عند التنفيذ احصر كل موضع يحتاج مادة بصرية وحدّد لكل موضع مصدره البرمجي قبل البدء. لا تفترض أن «متجر» يعني جلسة تصوير أو شراء صور.
-2. ابنِ أول منتج في `product.cpp`، وعرّف زواياه ونسخه في `views.json`. شغّل `python build.py` وأثبت أن صورة الواجهة ومعاينة أول خيار تخرجان من المصيّر قبل التوسّع. الاسم والسعر والنصوص جزء من بيانات الواجهة.
-3. اجعل المشهد الحي مرئياً عند فتح الصفحة مباشرة. استخدم الصور المصيّرة للمعاينات والبدائل والسلة. عند تغيير الخيار حدّث كل المواضع من سجل واحد. لا تستبدل الفحص على الصفحة الرئيسية برابط عميق أو لقطة لصفحة أخرى.
-4. اختبر من البداية حتى النتيجة. في المتجر راجع الكتالوج والتفاصيل والسلة، وتتبّع كل ملف بصري إلى مدخلاته. لا تعتبر نجاح تجميع C++ أو ظهور لوحة WebGL واحدة دليلاً كافياً. سلّم المصدر وأمر البناء وسجل الأصول ونتيجة الفحص الفعلية، واذكر أي استثناء صراحة.
-
-تابع [تعليمات التصميم والتفاعل](../../../SKILL.md) و[مسار البناء](../../../README.md).
+Follow [the full design and interaction instructions](../../../SKILL.md) and [the engine guide](../../../references/engine-guide.md).

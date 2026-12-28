@@ -49,11 +49,17 @@ struct Scene {
 };
 }
 #ifndef SAQL_RENDERER
+#ifdef SAQL_GENERIC_ENTRY
+void buildScene(saql::Scene&);
+#define SAQL_BUILD_SCENE buildScene
+#else
 void product(saql::Scene&);
+#define SAQL_BUILD_SCENE product
+#endif
 int main(){
     saql::Scene scene;
     printf("{\"version\":1,\"parts\":[");
-    product(scene);
+    SAQL_BUILD_SCENE(scene);
     puts("]}");
     return scene.count?0:1;
 }
